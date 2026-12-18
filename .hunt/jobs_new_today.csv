@@ -1,7 +1,12 @@
 tier,score,company,title,location,pay,posted,min_years,url,source,first_seen
+0,21,rocketlab,Test Engineer I,"Middle River, MD",,2026-12-18,0,https://job-boards.greenhouse.io/rocketlab/jobs/8238645003,greenhouse,2026-12-18
+0,21,rocketlab,Test Engineer II,"Middle River, MD",,2026-12-18,2,https://job-boards.greenhouse.io/rocketlab/jobs/8238616003,greenhouse,2026-12-18
 0,13,etched,"Accelerator Software Engineer, Diagnostics and Debug",San Jose,,2026-12-18,2,https://jobs.ashbyhq.com/Etched/b03b607d-88ef-4871-8496-98cfee9cef4b,ashby,2026-12-18
+0,9,qualtrics,Software Engineer II - Persist & Connect,"Seattle, Washington,  United States",,2026-12-18,2,https://www.qualtrics.com/careers/us/en/job/8448295?gh_jid=8448295,greenhouse,2026-12-18
+0,2,commercetools,Security Specialist for Go-To-Market support ,"North Carolina, United States",,2026-12-18,0,https://job-boards.greenhouse.io/commercetools/jobs/8238465003,greenhouse,2026-12-18
 0,20,rocketlab,Spacecraft Operations Engineer II ,"Long Beach, CA",,2026-12-17,2,https://job-boards.greenhouse.io/rocketlab/jobs/8027495003,greenhouse,2026-12-18
 0,15,rocketlab,Software Engineer - Web Services,"Auckland, NZ",,2026-12-17,3,https://job-boards.greenhouse.io/rocketlab/jobs/8238145003,greenhouse,2026-12-18
+1,15,openai,"Analog Design Engineer, AI for Chip Design",San Francisco remote,$287K – $485K • Offers Equity,2026-12-18,0,https://jobs.ashbyhq.com/openai/d40e865d-d400-4ff6-a0d1-4b621689723a,ashby,2026-12-18
 1,18,spacex,"Software Engineer, Human Data","Palo Alto, CA","$175,000 - $225,000",2026-12-17,1,https://boards.greenhouse.io/spacex/jobs/8986955002?gh_jid=8986955002,greenhouse,2026-12-18
 1,12,spacex,Software Engineer (Falcon),"Hawthorne, CA",,2026-12-17,2,https://boards.greenhouse.io/spacex/jobs/8991867002?gh_jid=8991867002,greenhouse,2026-12-18
 1,6,anthropic,"OT Security Engineer, Physical Security and Building Systems","Remote-Friendly (Travel Required), United States",,2026-12-17,0,https://job-boards.greenhouse.io/anthropic/jobs/5513121008,greenhouse,2026-12-18
