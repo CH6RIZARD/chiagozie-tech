@@ -15,13 +15,14 @@ const CFG = window.SCION_CONFIG = Object.assign({
 }, window.SCION_CONFIG || {});
 
 const canvas = document.createElement('canvas');
-canvas.id = 'scion-gl'; canvas.setAttribute('aria-hidden', 'true');
+canvas.id = 'scion-gl'; canvas.setAttribute('aria-hidden', 'true'); canvas.classList.add('rr-ignore');
 // A small canvas in page coordinates that travels with the bird, so scrolling never leaves it a frame behind the page.
 const BOX = CFG.size < 20 ? 160 : 300;   // the phone's 16 px dove: 160 px still clears its widest wingbeat 5x over, at a third of the pixels to draw and composite every frame
 Object.assign(canvas.style, { position: 'absolute', left: 0, top: 0, width: BOX + 'px', height: BOX + 'px', pointerEvents: 'none', zIndex: 9999, willChange: 'transform' });
 // Both agents draw inside one page-sized layer that clips them, so a canvas near the bottom never makes the page taller
 // (it did: the page grew, the floor at the bottom moved down, and he kept falling).
 const layer = document.getElementById('agent-layer') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'agent-layer' }));
+layer.classList.add('rr-ignore');
 Object.assign(layer.style, { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: 'clip', pointerEvents: 'none', zIndex: 9998 });
 layer.append(canvas);
 
@@ -110,6 +111,8 @@ function livePose(o) {
   st.lean = o.lean;
 }
 let last = performance.now(), shown = true;
+let lastCanvasTf = '';
+const setCanvasCss = (prop, val) => { if (prop === 'transform') { if (lastCanvasTf === val) return; lastCanvasTf = val; } else if (canvas.style[prop] === val) return; canvas.style[prop] = val; };
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
@@ -145,7 +148,7 @@ function frame(now) {
   if (oy > innerHeight || oy + BOX < 0) { if (shown) { canvas.style.visibility = 'hidden'; shown = false; } return; }   // off screen: no draw, no compositing
   if (!shown) { canvas.style.visibility = ''; shown = true; }
   camera.setViewOffset(innerWidth, innerHeight, ox, oy, BOX, BOX);
-  canvas.style.transform = `translate3d(${ox + scrollX}px,${oy + scrollY}px,0)`;
+  setCanvasCss('transform', `translate3d(${ox + scrollX}px,${oy + scrollY}px,0)`);
   occlude(st.clip || []);   // behind cards: st.clip lists the cards (viewport rects) it is flying behind
   renderer.render(scene, camera);
 }
