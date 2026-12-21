@@ -19,18 +19,18 @@ try { if (localStorage.getItem('theme') === 'light') document.documentElement.da
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>   <!-- before the module preloads below: a module fetch ahead of the map would void it -->
 <!-- The agents' files, all fetched now in parallel instead of one after another from the end of the page; bootAgents (bottom) runs them in this order. Version tokens live here only. -->
 <link rel="preload" as="script" href="mortal-kernel.js?v=20261219m1" data-agent>
-<link rel="preload" as="script" href="readtag.js?v=20261116t2" data-agent>
+<link rel="preload" as="script" href="readtag.js?v=20261221r1" data-agent>
 <link rel="preload" as="script" href="depth.js?v=20261219k2" data-agent>
 <link rel="preload" as="script" href="ink.js?v=20261219k3" data-agent>
 <link rel="preload" as="script" href="contact.js?v=20261123m1d1" data-agent>
 <link rel="preload" as="script" href="bond.js?v=20261210c1" data-agent>
-<link rel="preload" as="script" href="dove-agent.js?v=20261219k3" data-agent>
-<link rel="modulepreload" href="dove3d.js?v=20261219k3" data-agent>
-<link rel="modulepreload" href="hugo3d.js?v=20261219m3" data-agent>
+<link rel="preload" as="script" href="dove-agent.js?v=20261221r1" data-agent>
+<link rel="modulepreload" href="dove3d.js?v=20261221r1" data-agent>
+<link rel="modulepreload" href="hugo3d.js?v=20261221r1" data-agent>
 <link rel="modulepreload" href="void3d.js?v=20261210s1">
 <link rel="modulepreload" href="cast3d.js?v=20261219k3">   <!-- Ricky and Zion, seated on the hero's name (phone: "Oliver"; desktop: "Chiagozie" and CH6RIZARD) -->
-<link rel="modulepreload" href="backpack.js?v=20261219m2">
-<link rel="modulepreload" href="rope.js?v=20261219m1">
+<link rel="modulepreload" href="backpack.js?v=20261221r1">
+<link rel="modulepreload" href="rope.js?v=20261221r1">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js">
@@ -555,7 +555,7 @@ body.simple>section,body.simple>footer,body.simple>.mindex{display:none!importan
 <!-- THE VOID -->
 <section class="realm" id="void"><div class="wrap">
   <div class="top">
-    <div><div class="kicker"><span class="st live">Live · Google Play</span><span class="st">Mobile · social</span></div><div class="ttl"><h2>THE VOID</h2><a class="gplay" href="https://play.google.com/store/apps/details?id=com.voidArchive" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C3FF" d="M3 2l10.5 10L3 22z"/><path fill="#00E676" d="M3 2l13.9 7.7-3.4 2.3z"/><path fill="#FF3D47" d="M3 22l13.9-7.7-3.4-2.3z"/><path fill="#FFD500" d="M16.9 9.7L21 12l-4.1 2.3-3.4-2.3z"/></svg>Google Play</a></div></div>
+    <div><div class="kicker"><span class="st live">Live · Google Play</span><span class="st">Mobile · social</span></div><div class="ttl"><h2>THE VOID</h2><a class="gplay" href="https://play.google.com/store/apps/details?id=com.voidArchive&amp;referrer=utm_source%3Dportfolio%26utm_medium%3Dreferral%26utm_campaign%3Dchiagozie_tech" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C3FF" d="M3 2l10.5 10L3 22z"/><path fill="#00E676" d="M3 2l13.9 7.7-3.4 2.3z"/><path fill="#FF3D47" d="M3 22l13.9-7.7-3.4-2.3z"/><path fill="#FFD500" d="M16.9 9.7L21 12l-4.1 2.3-3.4-2.3z"/></svg>Google Play</a></div></div>
     <div><p class="about">A physiological ranking algorithm rather than standard behavior modeling. On-device sensing reads camera pulse (rPPG), fingertip heart rate and HRV, Bluetooth heart-rate straps, facial expression, touch dynamics and hand tremor, scores each against your own baseline and maps it to arousal, attention and valence on the media the user engages with. An on-device model learns from that behavior and serves more of what moves you, mixed by a fusion ranker (social, interest, behavioral, physio-affinity and controversy signals, Thompson-sampling weights) into an almost addictive feed. Built as a mobile app on Supabase Postgres with PostGIS and row-level security, HLS live streams and libsignal end-to-end encrypted DMs. Wrapped in the UI of international news, niche live streams, reels and feeds, and a unique polls and discussion module.</p><p class="how">Tap a nation · live rooms, polls and the feed · anonymous by default</p></div>
   </div>
   <div class="split with-phone">
@@ -607,7 +607,7 @@ body.simple>section,body.simple>footer,body.simple>.mindex{display:none!importan
 <!-- EZER -->
 <section class="realm" id="ezer"><div class="wrap">
   <div class="top">
-    <div><div class="kicker"><span class="st live">Live · Google Play</span><span class="st">Fintech</span></div><div class="ttl"><h2>EZER</h2><a class="gplay" href="https://play.google.com/store/apps/details?id=com.ezersaves.app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C3FF" d="M3 2l10.5 10L3 22z"/><path fill="#00E676" d="M3 2l13.9 7.7-3.4 2.3z"/><path fill="#FF3D47" d="M3 22l13.9-7.7-3.4-2.3z"/><path fill="#FFD500" d="M16.9 9.7L21 12l-4.1 2.3-3.4-2.3z"/></svg>Google Play</a></div></div>
+    <div><div class="kicker"><span class="st live">Live · Google Play</span><span class="st">Fintech</span></div><div class="ttl"><h2>EZER</h2><a class="gplay" href="https://play.google.com/store/apps/details?id=com.ezersaves.app&amp;referrer=utm_source%3Dportfolio%26utm_medium%3Dreferral%26utm_campaign%3Dchiagozie_tech" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C3FF" d="M3 2l10.5 10L3 22z"/><path fill="#00E676" d="M3 2l13.9 7.7-3.4 2.3z"/><path fill="#FF3D47" d="M3 22l13.9-7.7-3.4-2.3z"/><path fill="#FFD500" d="M16.9 9.7L21 12l-4.1 2.3-3.4-2.3z"/></svg>Google Play</a></div></div>
     <div><p class="about">Turn subscriptions into explicit decisions. Link a bank, see every recurring charge including trials caught by on-device inbox scanning, cancel without dead ends, and sweep what you cancel into savings goals. This is the actual app build running in a phone against the production API.</p><p class="how">Tap through the onboarding · <a href="https://ezersaves.com">ezersaves.com</a></p></div>
   </div>
   <div class="split with-phone">
