@@ -25,17 +25,16 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;   // no bra
 const reduced = /[?&]still/.test(location.search), DEBUG = /[?&]debug/.test(location.search);   // walking is gentle motion; a reduce-motion setting no longer freezes him
 
 const canvas = document.createElement('canvas');
-canvas.setAttribute('aria-hidden', 'true'); canvas.classList.add('rr-ignore');
-const lastCss = new WeakMap();
-const setCss = (node, prop, val) => { let m = lastCss.get(node); if (!m) lastCss.set(node, m = {}); if (m[prop] === val) return; m[prop] = val; node.style[prop] = val; };
+canvas.setAttribute('aria-hidden', 'true');
+canvas.classList.add('ph-no-capture', 'rr-block');
 // A small canvas that lives IN the page (position absolute, page coordinates) and travels with him. The browser scrolls
 // it with the content, so he never lags or jumps a frame behind the page the way a full-screen fixed overlay did.
 const BOX = Math.round(CFG.size * 2.6);
 Object.assign(canvas.style, { position: 'absolute', left: 0, top: 0, width: BOX + 'px', height: BOX + 'px', pointerEvents: 'none', zIndex: 9998, willChange: 'transform', transition: 'opacity .2s' });
 // Both agents draw inside one page-sized layer that clips them, so a canvas near the bottom never makes the page taller
 // (it did: the page grew, the floor at the bottom moved down, and he kept falling).
-const layer = ALT ? Object.assign(document.createElement('div'), { className: 'agent-ui rr-ignore' }) : document.getElementById('agent-layer') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'agent-layer' }));
-layer.classList.add('rr-ignore');
+const layer = ALT ? Object.assign(document.createElement('div'), { className: 'agent-ui ph-no-capture rr-block' }) : document.getElementById('agent-layer') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'agent-layer' }));
+layer.classList.add('ph-no-capture', 'rr-block');
 Object.assign(layer.style, { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: ALT ? 'visible' : 'clip', pointerEvents: 'none', zIndex: 9998 });
 layer.append(canvas);
 // One code path for phones and desktop: the same births, floors, drop-ins, ground and lanes; only body size (CFG.size), the
@@ -883,10 +882,10 @@ if (/[?&]debug/.test(location.search)) ENV.__hugoDbg = { get inner() { return th
 st.dims = { THIGH, ARMLEN, SPINE, PITCH, CRAWL_H, size: CFG.size };
 // Hit area follows him; the canvas itself never takes the pointer.
 const hit = document.createElement('div'); hit.id = WHO + '-hit'; hit.setAttribute('aria-label', ALT ? ALT.label : 'Hugo. Press to pick him up, let go to drop him.');
-hit.classList.add('rr-ignore');
+hit.classList.add('ph-no-capture', 'rr-block');
 Object.assign(hit.style, { position: 'fixed', left: 0, top: 0, width: HALF_W * 2 + 'px', height: CFG.size + 'px', zIndex: 9999, cursor: 'grab', touchAction: 'none' });
 const hud = document.createElement('div'); hud.id = WHO + '-hud';
-hud.classList.add('rr-ignore');
+hud.classList.add('ph-no-capture', 'rr-block');
 Object.assign(hud.style, { position: 'fixed', left: 0, top: 0, zIndex: 9999, pointerEvents: 'none', font: '10px/1.5 "IBM Plex Mono", ui-monospace, monospace', letterSpacing: '.04em',
   color: 'var(--muted, #777)', whiteSpace: 'pre', opacity: 0, transition: 'opacity .2s' });
 document.body.append(hit, hud);
@@ -1070,8 +1069,7 @@ ENV.__hugoAct = (act, target, o) => { const r = hugoAct0(act, target, o); if (r 
 ENV.__hugoLife = alive => { if (!alive === !!st.dead) return; st.dead = !alive; st.deadAt = t; gest = null; if (st.dead) { relEnd('interrupted'); st.prep = null; } else st.idleUntil = t + 0.6; };
 // Contact shadow (depth cue): his own element in the agents' layer, never the page. Touching his feet it reads as standing;
 // during a lane hop it stays on the floor and shrinks (lifted), and behind the content it slides up and back (receding).
-const shade = layer.appendChild(document.createElement('div')); let shadeCss = '';
-shade.classList.add('rr-ignore');
+const shade = layer.appendChild(document.createElement('div')); shade.classList.add('ph-no-capture', 'rr-block'); let shadeCss = '';
 Object.assign(shade.style, { position: 'absolute', left: 0, top: 0, width: Math.round(CFG.size * 0.6) + 'px', height: Math.round(CFG.size * 0.1) + 'px', margin: `${-Math.round(CFG.size * 0.05)}px 0 0 ${-Math.round(CFG.size * 0.3)}px`, borderRadius: '50%', pointerEvents: 'none',
   background: 'radial-gradient(closest-side, rgba(0,0,0,.34), rgba(0,0,0,0))', opacity: 0 });
 // Occluders in the renderer: a depth-only quad (no colour) just in front of the figure per card he is behind, so the GPU drops his
@@ -2025,7 +2023,7 @@ function frame(now) {
   // Real time, up to a quarter second per frame: on a slow page (a busy machine draws a few frames a second) he keeps
   // living at the right speed, and in step with REL's clock, instead of moving in slow motion. Physics runs in 50 ms slices.
   const dt = Math.min((now - last) / 1000, 0.25); last = now; t += dt;
-  if (ALT && !realm()) { setCss(canvas, 'visibility', 'hidden'); setCss(hit, 'display', 'none'); setCss(hud, 'opacity', '0'); if (shadeCss) { setCss(shade, 'opacity', '0'); shadeCss = ''; } return; }
+  if (ALT && !realm()) { canvas.style.visibility = 'hidden'; hit.style.display = 'none'; hud.style.opacity = 0; if (shadeCss) { shade.style.opacity = 0; shadeCss = ''; } return; }
   // not on every scroll frame, and not mid-scroll at all (a full-page layout read then stutters the scroll), unless very stale
   if (simple() !== st.simple) { st.simple = simple(); scan(); }   // Scroll / Read less flipped: his world changed under him, look now (not after the scroll settles)
   else if (now - scrolledAt > 250 && ((dirty && now - scanAt > 400) || now - scanAt > 2500)) scan();   // never mid-scroll: once it stops
@@ -2033,7 +2031,7 @@ function frame(now) {
   if (st.welcome && st.bornOnce && inView() && !(ALT && ALT.hold && ALT.hold())) { st.welcome = false; st.idleUntil = t + 2.5 + Math.random() * 3; }   // ALT: first seen, seated at home: the welcome sit, then his life
   if (inView()) { st.away = 0; st.awayT = t; } else st.away = t - (st.awayT ?? (st.awayT = t));   // the off-camera clock (seconds since any of him last showed) the come-back (1.5 s) and the lost case (4 s) wait on: time, not beats (a beat counter ran ahead whenever an order ended and the next beat came at once)
   if (!ALT && st.away >= 6 && st.bornOnce && !st.air && !st.held && !st.dead && !st.enter && !['prep', 'climb', 'lane', 'crawl'].includes(st.mode) && t - (st.dogAt || 0) > 1) { st.dogAt = t; if (st.beh) behEnd(false); st.goal = null; st.route = null; lost(); }   // off camera 6 s whatever he was at (a goal that never ended, an idle that kept renewing, below the view with no way up): back in, down the rope
-  if (!st.floor && !st.air && !st.held && st.mode !== 'climb') { if (st.bornOnce) { st.air = true; st.hop = false; st.vy = 0; } else if (!born()) { setCss(canvas, 'visibility', 'hidden'); return; } }   // born once; after that a lost floor is a fall from where he is (no relocation, no drop from the top), never a vanish
+  if (!st.floor && !st.air && !st.held && st.mode !== 'climb') { if (st.bornOnce) { st.air = true; st.hop = false; st.vy = 0; } else if (!born()) { canvas.style.visibility = 'hidden'; return; } }   // born once; after that a lost floor is a fall from where he is (no relocation, no drop from the top), never a vanish
   if (ENV.REL) {   // H10: what REL's contact did to him; he animates it himself
     const hb = ENV.REL.body(WHO); st.dazed = hb.dazed > 0; st.carrying = ENV.REL.body('dove').heldBy === WHO;
     if (hb.hits !== st.hitsSeen) {
@@ -2076,15 +2074,14 @@ function frame(now) {
   if (st.mode !== 'lane') st.zs += (st.z - st.zs) * Math.min(1, dt * 8);   // displayed depth eases to his lane (a hop drives it itself)
   st.par *= Math.exp(-dt * (free() ? 2.5 : 14));   // scroll parallax fades; standing on something he is glued to it
   const PRE = ALT ? innerHeight * 0.75 : 0;   // ALT: drawn while within 3/4 of a screen of the view, so he is there on the first frame a scroll shows him
-  if (sy < -CFG.size - 40 - PRE || sy > innerHeight + 60 + PRE) { setCss(canvas, 'visibility', 'hidden'); setCss(hit, 'display', 'none'); setCss(hud, 'opacity', '0'); if (shadeCss) { setCss(shade, 'opacity', '0'); shadeCss = ''; } return; }   // alive, just not in view
-  setCss(hit, 'display', '');
-  setCss(hit, 'transform', `translate3d(${Math.round(st.x - O.x - HALF_W)}px,${Math.round(sy - CFG.size)}px,0)`);
+  if (sy < -CFG.size - 40 - PRE || sy > innerHeight + 60 + PRE) { canvas.style.visibility = 'hidden'; hit.style.display = 'none'; hud.style.opacity = 0; if (shadeCss) { shade.style.opacity = 0; shadeCss = ''; } return; }   // alive, just not in view
+  hit.style.display = '';
+  hit.style.transform = `translate3d(${Math.round(st.x - O.x - HALF_W)}px,${Math.round(sy - CFG.size)}px,0)`;
   if ((st.hover || st.held) && !phone()) {   // phones: the readout covered the page and ran off the edge
-    setCss(hud, 'opacity', '1'); setCss(hud, 'transform', `translate(${Math.round(st.x - O.x + HALF_W + 10)}px,${Math.round(sy - CFG.size)}px)`);
+    hud.style.opacity = 1; hud.style.transform = `translate(${Math.round(st.x - O.x + HALF_W + 10)}px,${Math.round(sy - CFG.size)}px)`;
     const spd = Math.hypot(st.vx, st.vy);
-    const line = `${WHO} · ${st.held ? `held by the ${st.flip ? 'legs' : st.grip > 0.7 ? 'head' : 'body'} · ${(st.stress || 0) < 0.2 ? 'calm' : (st.stress || 0) < 0.45 ? 'uneasy' : (st.stress || 0) < 0.72 ? 'scared' : 'panicking'}` : st.air ? 'falling' : st.mode}\nv ${(spd / 100).toFixed(2)} m/s   tilt ${(st.tilt * 57.3).toFixed(0)}°\narm ${(limbs.armL[0] * 57.3).toFixed(0)}°/${(limbs.armR[0] * 57.3).toFixed(0)}°   leg ${(limbs.thighL[0] * 57.3).toFixed(0)}°/${(limbs.thighR[0] * 57.3).toFixed(0)}°${ENV.REL && !ALT ? '\nwith the dove: ' + ENV.REL.describe(WHO) : ''}${lifeLine()}\n${st.held ? 'let go to drop · flick to toss' : 'press to pick up'}`;
-    if (hud.textContent !== line) hud.textContent = line;
-  } else setCss(hud, 'opacity', '0');
+    hud.textContent = `${WHO} · ${st.held ? `held by the ${st.flip ? 'legs' : st.grip > 0.7 ? 'head' : 'body'} · ${(st.stress || 0) < 0.2 ? 'calm' : (st.stress || 0) < 0.45 ? 'uneasy' : (st.stress || 0) < 0.72 ? 'scared' : 'panicking'}` : st.air ? 'falling' : st.mode}\nv ${(spd / 100).toFixed(2)} m/s   tilt ${(st.tilt * 57.3).toFixed(0)}°\narm ${(limbs.armL[0] * 57.3).toFixed(0)}°/${(limbs.armR[0] * 57.3).toFixed(0)}°   leg ${(limbs.thighL[0] * 57.3).toFixed(0)}°/${(limbs.thighR[0] * 57.3).toFixed(0)}°${ENV.REL && !ALT ? '\nwith the dove: ' + ENV.REL.describe(WHO) : ''}${lifeLine()}\n${st.held ? 'let go to drop · flick to toss' : 'press to pick up'}`;
+  } else hud.style.opacity = 0;
   if (Math.random() < dt / 4) lookGoal = (Math.random() - 0.5) * 1.1;
   if (st.relOrder && st.relOrder.look != null && !gest) lookGoal = st.relOrder.look;
   look += (lookGoal - look) * Math.min(1, dt * 2.5);
@@ -2183,10 +2180,10 @@ function frame(now) {
   // Render only the BOX around him: same camera, cropped with a view offset, and the canvas parked there in page coords.
   const W = pageW;
   const ox = ALT ? Math.round(st.x - O.x - BOX / 2) : Math.max(0, Math.min(W - BOX, Math.round(st.x - O.x - BOX / 2))), oy = Math.round(vy - CFG.size * 0.5 - BOX / 2);
-  if (oy > innerHeight + PRE || oy + BOX < -PRE) { if (!canvas.style.visibility) setCss(canvas, 'visibility', 'hidden'); return; }   // off screen (a scroll left him below or above the view): no draw, no compositing
+  if (oy > innerHeight + PRE || oy + BOX < -PRE) { if (!canvas.style.visibility) canvas.style.visibility = 'hidden'; return; }   // off screen (a scroll left him below or above the view): no draw, no compositing
   const cy = ALT ? Math.max(-BOX / 2, Math.min(innerHeight - BOX / 2, oy)) : oy; if (cy !== oy) view.position.y += oy - cy;   // pre-roll: drawn as he looks entering the view's edge (not skewed by a viewpoint a screen away), parked at his real place
   camera.setViewOffset(innerWidth, innerHeight, ox, cy, BOX, BOX);
-  setCss(canvas, 'transform', `translate3d(${ox + O.x}px,${oy + O.y}px,0)`); if (canvas.style.visibility) setCss(canvas, 'visibility', '');
+  canvas.style.transform = `translate3d(${ox + O.x}px,${oy + O.y}px,0)`; if (canvas.style.visibility) canvas.style.visibility = '';
   // Occlusion: behind the content (lane -1) the cards in front of him hide him, drawn as depth-only quads in his own renderer.
   // The page is not touched; only cards that overlap him count, and never text.
   { const behind = st.zs < -0.3, hh = (st.headH || CFG.size) * lsc, py = st.y - (st.hopY || 0) + st.par;
@@ -2197,7 +2194,7 @@ function frame(now) {
     const lf = st.air ? st.landF : st.floor, fy = lf ? lf.y : st.y, lift = (st.hopY || 0) + (st.air ? Math.max(0, fy - st.y) : 0), k = Math.max(0.45, 1 - lift / (1.5 * CFG.size));   // the blob shrinks and fades with height: the cue that a fall has weight
     const sx = st.x - st.zs * 6, sy2 = fy + st.zs * 4 + st.par, hidden = st.held || (st.air && !lf) || (st.zs < -0.3 && occ.length > 0) || st.mode === 'climb';
     const css = hidden ? '' : `translate(${Math.round(sx)}px,${Math.round(sy2)}px) scale(${(lsc * k * (1 + 0.5 * sq)).toFixed(2)},${(lsc * k).toFixed(2)})|${Math.min(1, 0.85 * k * k + 0.35 * sq).toFixed(2)}`;   // impact: wider and darker for the squash's 0.23 s
-    if (css !== shadeCss) { shadeCss = css; if (css) { const [tr, op] = css.split('|'); setCss(shade, 'transform', tr); setCss(shade, 'opacity', op); } else setCss(shade, 'opacity', '0'); } }
+    if (css !== shadeCss) { shadeCss = css; if (css) { const [tr, op] = css.split('|'); shade.style.transform = tr; shade.style.opacity = op; } else shade.style.opacity = 0; } }
   stepDust(dt);
   renderer.render(scene, camera);
 }
@@ -2248,4 +2245,4 @@ new MutationObserver(ms => { if (ms.some(m => m.target !== hit && m.target !== h
   } }
 requestAnimationFrame(frame);
 // The backpack (backpack.js, realms/hugo/pack): loaded after his first frame so it never delays him; it owns ENV.__pack.
-let packPose = null; if (!ALT) requestAnimationFrame(() => setTimeout(() => import('./backpack.js?v=20261221r1').then(m => m.boot({ model, B, rest, st, armMix, mix, springK, body: () => BODY, glb: CFG.glb, size: CFG.size, persp: CFG.perspective, canvas })).then(f => { packPose = f; }, e => console.warn('backpack', e)), 0));
+let packPose = null; if (!ALT) requestAnimationFrame(() => setTimeout(() => import('./backpack.js?v=20261221p1').then(m => m.boot({ model, B, rest, st, armMix, mix, springK, body: () => BODY, glb: CFG.glb, size: CFG.size, persp: CFG.perspective, canvas })).then(f => { packPose = f; }, e => console.warn('backpack', e)), 0));

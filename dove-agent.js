@@ -68,30 +68,30 @@ window.SCION_BOOT = R => {
       color:#15171C;background:rgba(255,255,255,.88);border:1px solid #D8D8D2;border-radius:10px;padding:8px 10px;
       max-width:min(300px,calc(100vw - 32px));backdrop-filter:blur(6px);cursor:pointer;user-select:none}
     #scion-hud b{color:#2038C7;font-weight:600}
-    #scion-hud .pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2038C7;margin-right:6px;vertical-align:1px;animation:scion-pulse 1.1s ease-in-out infinite}
-    @keyframes scion-pulse{50%{opacity:.35}}
-    @media (prefers-reduced-motion:reduce){#scion-hud .pulse{animation:none}}
+    #scion-hud .pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2038C7;margin-right:6px;vertical-align:1px;animation:scion-pulse 1s ease-in-out infinite}
+    @keyframes scion-pulse{0%,100%{opacity:.35}50%{opacity:1}}
     #scion-hud .bar{height:3px;background:#E8EBFA;border-radius:2px;margin:5px 0 4px;overflow:hidden}
     #scion-hud .bar i{display:block;height:100%;background:#2038C7;width:0}
     #scion-hud .log{color:#63676F;white-space:pre;overflow:hidden;text-overflow:ellipsis}
     #scion-hud.min .log,#scion-hud.min .bar{display:none}`;
   document.head.append(css);
 
-  const mk = (id, cls) => { const d = document.createElement('div'); if (id) d.id = id; if (cls) d.className = cls; return d; };
+  const BLOCK = 'ph-no-capture rr-block';
+  const mk = (id, cls) => { const d = document.createElement('div'); if (id) d.id = id; d.className = [cls, BLOCK].filter(Boolean).join(' '); return d; };
   const el = mk('scion-dove'), shadow = mk('scion-shadow'), hud = mk('scion-hud');
   const ask = Object.assign(document.createElement('input'), { id: 'scion-ask', placeholder: 'Say something to SCION…', maxLength: 200 });
   el.setAttribute('aria-hidden', 'true'); shadow.setAttribute('aria-hidden', 'true');
-  el.classList.add('rr-ignore'); shadow.classList.add('rr-ignore'); hud.classList.add('rr-ignore');
   hud.title = 'SCION on the Mortal Agent Frame. Click to inspect.';
   hud.innerHTML = '<div><span class="pulse"></span><span class="id"></span></div><div class="bar"><i></i></div><div class="log"></div>';
   hud.onclick = () => hud.classList.toggle('min'); hud.classList.add('min');
   // The agents' page-sized layer clips everything in it (overflow:clip), so a bird flying past the page bottom never makes the
   // document taller (on WebKit it did: the page grew to 20 000 px). Created here first; dove3d/hugo3d reuse it.
   const layer = document.getElementById('agent-layer') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'agent-layer' }));
-  layer.classList.add('rr-ignore');
+  layer.classList.add('ph-no-capture', 'rr-block');
   Object.assign(layer.style, { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, overflow: 'clip', pointerEvents: 'none', zIndex: 9998 });
   layer.append(shadow, el, ask); document.body.append(hud);
-  const [hudId, hudBar, hudLog, pulse] = ['.id', '.bar i', '.log', '.pulse'].map(s => hud.querySelector(s));
+  const [hudId, hudBar, hudLog] = ['.id', '.bar i', '.log'].map(s => hud.querySelector(s));
+  const hudLive = () => hud.getClientRects().length > 0;
 
   const pick = arr => arr[(Math.random() * arr.length) | 0];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -103,9 +103,6 @@ window.SCION_BOOT = R => {
     needs: () => ({ hunger: 0, energy: 1, aff: 0, aro: 0 }), spend() {}, takeFed: () => 0,
     body: () => ({ speedK: 1, puff: 0, ruffled01: 0, sore01: 0, dazed: 0, hits: 0, lastHit: null, heldBy: null, heldUntil: 0 }) };
   const log = [];
-  const hudLive = () => hud.getClientRects().length > 0;   // portfolio CSS hides the HUD; skip its per-frame DOM writes
-  const lastCss = new WeakMap();
-  const setCss = (node, prop, val) => { let m = lastCss.get(node); if (!m) lastCss.set(node, m = {}); if (m[prop] === val) return; m[prop] = val; node.style[prop] = val; };
   const emit = (type, msg = '') => { log.unshift(`${type.padEnd(9)}${msg}`); log.length = 3; if (hudLive()) hudLog.textContent = log.join('\n'); };
 
   // What it would say stays inside it (owner 2026-11-15: no bubble on the page): its own log only (the HUD on localhost).
@@ -461,18 +458,18 @@ window.SCION_BOOT = R => {
     const ps = a ? (a.ps = (a.ps ?? want) + (want - (a.ps ?? want)) * 0.12) : 1;   // eased per frame toward the lane's scale
     const clip = back ? behindCards({ l: fx - CFG.size, r: fx + CFG.size, t: fy - CFG.size * 1.3, b: fy + 4 }) : '';
     R.set({ mode: 'perch', x: fx, y: fy, z: 0, scale: ps, heading: heading(yaw, face), pitch: 0, roll, row, walkPh, breath, clip });
-    setCss(el, 'transform', `translate(${fx - 32}px,${fy - CFG.size}px)`);
-    setCss(shadow, 'transform', `translate(${fx}px,${fy}px) scale(${ps.toFixed(2)})`); setCss(shadow, 'opacity', clip ? '0' : '0.9');
+    el.style.transform = `translate(${fx - 32}px,${fy - CFG.size}px)`;
+    shadow.style.transform = `translate(${fx}px,${fy}px) scale(${ps.toFixed(2)})`; shadow.style.opacity = clip ? 0 : 0.9;
   }
   function drawFly(bx, by, z, view, face, flapPh, glide, pitch, roll, groundY) {
     const s = depthScale(z);
     const clip = z < -4 ? behindCards({ l: bx - CFG.size * 1.6 * s, r: bx + CFG.size * 1.6 * s, t: by - CFG.size * s, b: by + CFG.size * 0.6 * s }) : '';
     R.set({ mode: 'fly', x: bx, y: by, z, scale: 1, heading: heading(view, face), pitch, roll, flapPh, glide, clip });
-    setCss(el, 'transform', `translate(${bx - 32 * s}px,${by - CFG.size / 2 * s}px) scale(${s})`);
+    el.style.transform = `translate(${bx - 32 * s}px,${by - CFG.size / 2 * s}px) scale(${s})`;
     // Shadow on the page plane: smaller and fainter the higher (and nearer to you) it is.
     const gap = groundY - by + Math.max(z, 0) * 0.6;
-    setCss(shadow, 'transform', `translate(${bx}px,${groundY}px) scale(${clamp(1 - gap / 320, 0.25, 1)})`);
-    setCss(shadow, 'opacity', String(z < -4 && clip ? 0 : clamp(1 - gap / 280, 0, 0.75)));
+    shadow.style.transform = `translate(${bx}px,${groundY}px) scale(${clamp(1 - gap / 320, 0.25, 1)})`;
+    shadow.style.opacity = z < -4 && clip ? 0 : clamp(1 - gap / 280, 0, 0.75);
   }
   // WebGL cannot see the page: "behind a card" means the cards' rects become depth-only quads in its renderer (dove3d.js).
   // Only what is in front of its lane and overlaps its body (page coords, from the scene depth.js shares; no layout read here):
@@ -964,7 +961,7 @@ window.SCION_BOOT = R => {
     if (corpse) { // the body falls; nothing catches it
       corpse.vy += 1200 * dt; corpse.y += corpse.vy * dt; corpse.rot += 300 * dt;
       drawFly(corpse.x, corpse.y, corpse.z, corpse.yaw, corpse.face, 0.25, true, corpse.rot, corpse.rot * 0.4, corpse.y + 400);
-      if (corpse.y > scrollY + innerHeight + 200) { corpse = null; R.set({ visible: false }); setCss(shadow, 'opacity', '0'); }
+      if (corpse.y > scrollY + innerHeight + 200) { corpse = null; R.set({ visible: false }); shadow.style.opacity = 0; }
       return;
     }
     if (!a) return;
@@ -983,9 +980,7 @@ window.SCION_BOOT = R => {
     }
     const p = M ? M.pressure('dove') : 0;
     if ((a.beat -= dt) <= 0) { emit('HEARTBEAT', `δt ${a.dt.toFixed(0)}s · pressure ${p.toFixed(2)} · energy ${nd.energy.toFixed(2)} · hunger ${nd.hunger.toFixed(2)}`); a.beat = 10; }
-    if (hudLive()) {
-      const w = `${p * 100}%`; if (hudBar.style.width !== w) hudBar.style.width = w;
-    }
+    if (hudLive()) hudBar.style.width = `${p * 100}%`;
 
     mouseV *= 0.85;
 
@@ -1002,8 +997,7 @@ window.SCION_BOOT = R => {
     const rd = REL.describe('dove');
     if (hudLive()) {
       hudId.title = rd ? 'with Hugo: ' + rd : '';
-      const line = `<b>SCION</b> · ${a.id.slice(0, 8)} · ${rd ? 'with Hugo: ' + rd + ' · ' : ''}${a.mood && a.mood !== 'content' ? a.mood + ' · ' : ''}${link.mode === 'agent' ? `mind: ${link.mind === 'llm' ? 'agent LLM' : link.mind ? 'agent reflex' : 'agent'}` : 'local reflexes'} · δt ${a.dt.toFixed(1)}s · ${a.mode === 'fly' ? `z ${a.z.toFixed(0)} · ` : ''}${physLive(now) ? 'flight: MuJoCo ' + (phys.hugoF > 0.01 ? '(contact ' + phys.hugoF.toFixed(2) + ' N) ' : '') + '· ' : 'flight: kinematic (no physics server) · '}${a.mode === 'perch' ? (a.walk ? 'walking' : a.head === 'peck' ? 'pecking' : a.head === 'preen' ? 'preening' : 'perched') : a.glide ? 'gliding' : 'flying'}`;
-      if (hudId.innerHTML !== line) hudId.innerHTML = line;
+      hudId.innerHTML = `<b>SCION</b> · ${a.id.slice(0, 8)} · ${rd ? 'with Hugo: ' + rd + ' · ' : ''}${a.mood && a.mood !== 'content' ? a.mood + ' · ' : ''}${link.mode === 'agent' ? `mind: ${link.mind === 'llm' ? 'agent LLM' : link.mind ? 'agent reflex' : 'agent'}` : 'local reflexes'} · δt ${a.dt.toFixed(1)}s · ${a.mode === 'fly' ? `z ${a.z.toFixed(0)} · ` : ''}${physLive(now) ? 'flight: MuJoCo ' + (phys.hugoF > 0.01 ? '(contact ' + phys.hugoF.toFixed(2) + ' N) ' : '') + '· ' : 'flight: kinematic (no physics server) · '}${a.mode === 'perch' ? (a.walk ? 'walking' : a.head === 'peck' ? 'pecking' : a.head === 'preen' ? 'preening' : 'perched') : a.glide ? 'gliding' : 'flying'}`;
     }
   }
 
